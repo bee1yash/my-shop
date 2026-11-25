@@ -5,11 +5,51 @@ use PDO;
 
 final class ProductRepository
 {
+    /** Дозволені поля сортування: ключ із форми => SQL-вираз (білий список проти ін'єкцій). */
+    private const SORT_COLUMNS = [
+        'name'       => 'mb_lower(p.name)',
+        'price'      => 'p.price',
+        'quantity'   => 'p.quantity',
+        'created_at' => 'p.id',
+    ];
+
     public function __construct(private PDO $db) {}
 
-    public function all(): array
+    /**
+     * Пошук, фільтрація та сортування.
+     * Ключі $filters: search, category_id, supplier_id, sort, dir.
+     */
+    public function search(array $filters = []): array
     {
-        return $this->db->query('SELECT * FROM products ORDER BY id DESC')->fetchAll();
+        $sql = 'SELECT p.*, c.name AS category_name, s.name AS supplier_name
+                FROM products p
+                LEFT JOIN categories c ON c.id = p.category_id
+                LEFT JOIN suppliers s ON s.id = p.supplier_id
+                WHERE 1 = 1';
+        $params = [];
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $sql .= " AND (mb_lower(p.name) LIKE :q ESCAPE '\\' OR mb_lower(p.sku) LIKE :q ESCAPE '\\')";
+            $needle = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search, 'UTF-8'));
+            $params['q'] = '%' . $needle . '%';
+        }
+        if (!empty($filters['category_id'])) {
+            $sql .= ' AND p.category_id = :category_id';
+            $params['category_id'] = (int) $filters['category_id'];
+        }
+        if (!empty($filters['supplier_id'])) {
+            $sql .= ' AND p.supplier_id = :supplier_id';
+            $params['supplier_id'] = (int) $filters['supplier_id'];
+        }
+
+        $column = self::SORT_COLUMNS[$filters['sort'] ?? 'name'] ?? self::SORT_COLUMNS['name'];
+        $dir = strtolower((string) ($filters['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $sql .= " ORDER BY $column $dir, p.id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 
     public function find(int $id): ?array
@@ -26,20 +66,38 @@ final class ProductRepository
         return $stmt->fetch() ?: null;
     }
 
-    public function create(string $sku, string $name, float $price, int $quantity): void
+    /** Кількість не передається: залишок змінюється лише через складські операції. */
+    public function create(string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO products (sku, name, price, quantity) VALUES (:sku, :name, :price, :quantity)'
+            'INSERT INTO products (sku, name, price, category_id, supplier_id)
+             VALUES (:sku, :name, :price, :category_id, :supplier_id)'
         );
-        $stmt->execute(compact('sku', 'name', 'price', 'quantity'));
+        $stmt->execute([
+            'sku' => $sku,
+            'name' => $name,
+            'price' => $price,
+            'category_id' => $categoryId,
+            'supplier_id' => $supplierId,
+        ]);
+        return (int) $this->db->lastInsertId();
     }
 
-    public function update(int $id, string $sku, string $name, float $price, int $quantity): void
+    public function update(int $id, string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId): void
     {
         $stmt = $this->db->prepare(
-            'UPDATE products SET sku = :sku, name = :name, price = :price, quantity = :quantity WHERE id = :id'
+            'UPDATE products
+             SET sku = :sku, name = :name, price = :price, category_id = :category_id, supplier_id = :supplier_id
+             WHERE id = :id'
         );
-        $stmt->execute(compact('id', 'sku', 'name', 'price', 'quantity'));
+        $stmt->execute([
+            'id' => $id,
+            'sku' => $sku,
+            'name' => $name,
+            'price' => $price,
+            'category_id' => $categoryId,
+            'supplier_id' => $supplierId,
+        ]);
     }
 
     public function delete(int $id): void

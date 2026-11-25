@@ -1,17 +1,25 @@
 <?php
 namespace App\Controllers;
 
+use App\Services\CategoryService;
 use App\Services\ProductService;
+use App\Services\SupplierService;
 use App\Services\ValidationException;
 
-final class ProductController
+final class ProductController extends Controller
 {
-    public function __construct(private ProductService $service) {}
+    public function __construct(
+        private ProductService $service,
+        private CategoryService $categories,
+        private SupplierService $suppliers
+    ) {}
 
+    /** Список товарів з пошуком, фільтрами, сортуванням + форма додавання. */
     public function index(): void
     {
+        $filters = $this->service->normalizeFilters($_GET);
         $error = null;
-        $old = ['sku' => '', 'name' => '', 'price' => '', 'quantity' => '0'];
+        $old = ['sku' => '', 'name' => '', 'price' => '', 'quantity' => '0', 'category_id' => '', 'supplier_id' => ''];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
@@ -25,7 +33,10 @@ final class ProductController
 
         $this->render('products_list', [
             'title' => 'Облік товарів',
-            'products' => $this->service->list(),
+            'products' => $this->service->list($filters),
+            'filters' => $filters,
+            'categories' => $this->categories->list(),
+            'suppliers' => $this->suppliers->list(),
             'error' => $error,
             'old' => $old,
         ]);
@@ -49,13 +60,15 @@ final class ProductController
                 $this->redirect('index.php');
             } catch (ValidationException $e) {
                 $error = $e->getMessage();
-                $product = array_merge($product, $_POST); 
+                $product = array_merge($product, $_POST);
             }
         }
 
         $this->render('product_edit', [
             'title' => 'Редагувати товар',
             'product' => $product,
+            'categories' => $this->categories->list(),
+            'suppliers' => $this->suppliers->list(),
             'error' => $error,
         ]);
     }
@@ -66,21 +79,9 @@ final class ProductController
             try {
                 $this->service->delete((int) ($_POST['id'] ?? 0));
             } catch (ValidationException $e) {
+                // товару вже немає
             }
         }
         $this->redirect('index.php');
-    }
-
-    private function render(string $view, array $data): void
-    {
-        extract($data);
-        $e = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-        require dirname(__DIR__) . '/Views/' . $view . '.php';
-    }
-
-    private function redirect(string $url): void
-    {
-        header('Location: ' . $url);
-        exit;
     }
 }

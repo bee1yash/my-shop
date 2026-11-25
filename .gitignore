@@ -1,3 +1,5 @@
 database/store.sqlite
 vendor/
 .vscode/
+.phpunit.cache/
+phpunit*.phar

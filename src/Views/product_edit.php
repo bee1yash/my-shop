@@ -6,8 +6,24 @@
         <input name="sku" placeholder="SKU" value="<?= $e($product['sku']) ?>">
         <input name="name" placeholder="Назва" value="<?= $e($product['name']) ?>">
         <input name="price" type="number" step="0.01" min="0" placeholder="Ціна" value="<?= $e($product['price']) ?>">
-        <input name="quantity" type="number" min="0" placeholder="Кількість" value="<?= $e($product['quantity']) ?>">
+        <select name="category_id">
+            <option value="">Без категорії</option>
+            <?php foreach ($categories as $c): ?>
+                <option value="<?= (int) $c['id'] ?>" <?= (string) $product['category_id'] === (string) $c['id'] ? 'selected' : '' ?>><?= $e($c['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <select name="supplier_id">
+            <option value="">Без постачальника</option>
+            <?php foreach ($suppliers as $s): ?>
+                <option value="<?= (int) $s['id'] ?>" <?= (string) $product['supplier_id'] === (string) $s['id'] ? 'selected' : '' ?>><?= $e($s['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
         <button type="submit">Зберегти</button>
         <a href="index.php">Скасувати</a>
     </form>
+    <p class="muted">
+        Залишок: <?= (int) $product['quantity'] ?> шт. Його змінюють на сторінці
+        <a href="index.php?action=stock&amp;id=<?= (int) $product['id'] ?>">«Склад»</a>,
+        щоб кожна зміна потрапляла в історію.
+    </p>
 
