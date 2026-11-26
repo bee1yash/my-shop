@@ -7,7 +7,6 @@ final class Database
 {
     private static ?PDO $pdo = null;
 
-    /** Спільне з'єднання застосунку (файл database/store.sqlite). */
     public static function connection(): PDO
     {
         if (self::$pdo === null) {
@@ -16,10 +15,7 @@ final class Database
         return self::$pdo;
     }
 
-    /**
-     * Відкриває з'єднання, налаштовує його й приводить схему до актуального стану.
-     * Для тестів використовується Database::open(':memory:').
-     */
+
     public static function open(string $path): PDO
     {
         $pdo = new PDO('sqlite:' . $path);
@@ -27,8 +23,6 @@ final class Database
         $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $pdo->exec('PRAGMA foreign_keys = ON');
 
-        // LIKE та ORDER BY у SQLite не враховують регістр кирилиці,
-        // тому додаємо функцію нижнього регістру з підтримкою UTF-8.
         $pdo->sqliteCreateFunction(
             'mb_lower',
             fn($s) => function_exists('mb_strtolower') ? mb_strtolower((string) $s, 'UTF-8') : strtolower((string) $s),
@@ -43,7 +37,6 @@ final class Database
     {
         $pdo->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 
-        // Міграція бази з ітерації 1: у products ще не було цих колонок.
         self::addColumnIfMissing($pdo, 'products', 'category_id', 'INTEGER REFERENCES categories(id) ON DELETE SET NULL');
         self::addColumnIfMissing($pdo, 'products', 'supplier_id', 'INTEGER REFERENCES suppliers(id) ON DELETE SET NULL');
 

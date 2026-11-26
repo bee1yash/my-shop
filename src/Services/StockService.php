@@ -4,7 +4,6 @@ namespace App\Services;
 use App\Repositories\ProductRepository;
 use App\Repositories\StockMovementRepository;
 
-/** Бізнес-логіка руху складу (FR-2, FR-3). */
 final class StockService
 {
     public function __construct(
@@ -44,7 +43,6 @@ final class StockService
             throw new ValidationException('Кількість має бути цілим числом більше нуля');
         }
 
-        // Бізнес-правило: не можна списати більше, ніж є на складі.
         if ($type === 'out' && $quantity > (int) $product['quantity']) {
             throw new ValidationException(
                 "Недостатньо товару «{$product['name']}» на складі: є {$product['quantity']}, потрібно {$quantity}"

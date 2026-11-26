@@ -27,7 +27,6 @@ final class CategoryService
         return $this->categories->create($name);
     }
 
-    /** Товари видаленої категорії залишаються без категорії (ON DELETE SET NULL). */
     public function delete(int $id): void
     {
         if ($this->categories->find($id) === null) {

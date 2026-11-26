@@ -5,7 +5,6 @@ use PDO;
 
 final class ProductRepository
 {
-    /** Дозволені поля сортування: ключ із форми => SQL-вираз (білий список проти ін'єкцій). */
     private const SORT_COLUMNS = [
         'name'       => 'mb_lower(p.name)',
         'price'      => 'p.price',
@@ -15,10 +14,7 @@ final class ProductRepository
 
     public function __construct(private PDO $db) {}
 
-    /**
-     * Пошук, фільтрація та сортування.
-     * Ключі $filters: search, category_id, supplier_id, sort, dir.
-     */
+
     public function search(array $filters = []): array
     {
         $sql = 'SELECT p.*, c.name AS category_name, s.name AS supplier_name
@@ -66,7 +62,6 @@ final class ProductRepository
         return $stmt->fetch() ?: null;
     }
 
-    /** Кількість не передається: залишок змінюється лише через складські операції. */
     public function create(string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId): int
     {
         $stmt = $this->db->prepare(

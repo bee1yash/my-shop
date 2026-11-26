@@ -19,7 +19,7 @@ final class StockServiceTest extends DatabaseTestCase
 
         $this->assertSame(15, (int) $this->products->get($this->productId)['quantity']);
         $history = $this->stock->history($this->productId);
-        $this->assertSame('in', $history[0]['type']); // найновіший запис першим
+        $this->assertSame('in', $history[0]['type']);
         $this->assertSame('Поставка', $history[0]['reason']);
     }
 
@@ -30,7 +30,6 @@ final class StockServiceTest extends DatabaseTestCase
         $this->assertSame(2, (int) $this->products->get($this->productId)['quantity']);
     }
 
-    /** Негативний сценарій: не можна списати більше, ніж є на складі. */
     public function testStockOutMoreThanAvailableIsRejected(): void
     {
         try {
@@ -40,12 +39,10 @@ final class StockServiceTest extends DatabaseTestCase
             $this->assertStringContainsString('Недостатньо', $e->getMessage());
         }
 
-        // залишок і історія не змінились (є лише початковий запис)
         $this->assertSame(5, (int) $this->products->get($this->productId)['quantity']);
         $this->assertCount(1, $this->stock->history($this->productId));
     }
 
-    /** Негативний сценарій: кількість має бути додатною. */
     public function testStockRejectsNonPositiveQuantity(): void
     {
         $this->expectException(ValidationException::class);

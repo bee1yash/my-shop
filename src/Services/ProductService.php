@@ -16,7 +16,6 @@ final class ProductService
         private StockService $stock
     ) {}
 
-    /** Приводить параметри пошуку/фільтрації/сортування до безпечного вигляду. */
     public function normalizeFilters(array $input): array
     {
         $categoryId = (int) ($input['category_id'] ?? 0);
@@ -47,7 +46,6 @@ final class ProductService
         return $product;
     }
 
-    /** Створює товар; початковий залишок (якщо є) записується як надходження в журнал. */
     public function create(array $input): int
     {
         $data = $this->validate($input);
@@ -80,7 +78,6 @@ final class ProductService
         $this->get($id);
         $data = $this->validate($input);
 
-        // SKU унікальний, але власний SKU товару конфліктом не є.
         $existing = $this->products->findBySku($data['sku']);
         if ($existing !== null && (int) $existing['id'] !== $id) {
             throw new ValidationException("Товар з артикулом «{$data['sku']}» вже існує");

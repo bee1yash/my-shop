@@ -14,7 +14,6 @@ final class ProductController extends Controller
         private SupplierService $suppliers
     ) {}
 
-    /** Список товарів з пошуком, фільтрами, сортуванням + форма додавання. */
     public function index(): void
     {
         $filters = $this->service->normalizeFilters($_GET);
@@ -79,7 +78,6 @@ final class ProductController extends Controller
             try {
                 $this->service->delete((int) ($_POST['id'] ?? 0));
             } catch (ValidationException $e) {
-                // товару вже немає
             }
         }
         $this->redirect('index.php');

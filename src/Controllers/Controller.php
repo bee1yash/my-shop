@@ -1,7 +1,6 @@
 <?php
 namespace App\Controllers;
 
-/** Спільні методи для контролерів: відображення сторінки та перенаправлення. */
 abstract class Controller
 {
     protected function render(string $view, array $data): void

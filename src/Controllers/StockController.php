@@ -8,7 +8,6 @@ final class StockController extends Controller
 {
     public function __construct(private StockService $service) {}
 
-    /** Сторінка складу товару: форма операції + історія. */
     public function show(): void
     {
         $id = (int) ($_GET['id'] ?? 0);

@@ -18,18 +18,15 @@ final class ProductServiceTest extends DatabaseTestCase
         $this->assertSame('Зошит', $product['name']);
         $this->assertSame(7, (int) $product['quantity']);
         $this->assertSame($categoryId, (int) $product['category_id']);
-        // початковий залишок потрапив в історію як надходження
         $this->assertCount(1, $this->stock->history($id));
     }
 
-    /** Негативний сценарій: порожня назва. */
     public function testCreateRejectsEmptyName(): void
     {
         $this->expectException(ValidationException::class);
         $this->products->create(['sku' => 'X-1', 'name' => '   ', 'price' => '10']);
     }
 
-    /** Негативний сценарій: SKU має бути унікальним. */
     public function testCreateRejectsDuplicateSku(): void
     {
         $this->products->create(['sku' => 'DUP', 'name' => 'Перший', 'price' => '10']);

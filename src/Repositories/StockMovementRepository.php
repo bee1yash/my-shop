@@ -7,13 +7,7 @@ final class StockMovementRepository
 {
     public function __construct(private PDO $db) {}
 
-    /**
-     * Записує операцію в журнал і змінює залишок товару в одній транзакції,
-     * тому залишок і історія завжди узгоджені.
-     *
-     * @param string $type 'in' (надходження) або 'out' (списання)
-     * @return bool false, якщо списання зробило б залишок відʼємним (нічого не збережено)
-     */
+   
     public function record(int $productId, string $type, int $quantity, ?string $reason): bool
     {
         $delta = $type === 'in' ? $quantity : -$quantity;

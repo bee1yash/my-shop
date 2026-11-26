@@ -17,7 +17,6 @@ use App\Services\SupplierService;
 
 date_default_timezone_set('Europe/Kyiv');
 
-// Збирання залежностей: Repository -> Service -> Controller
 $db = Database::connection();
 $productRepo = new ProductRepository($db);
 $categoryRepo = new CategoryRepository($db);

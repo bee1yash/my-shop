@@ -37,7 +37,6 @@ final class SupplierController extends Controller
             try {
                 $this->service->delete((int) ($_POST['id'] ?? 0));
             } catch (ValidationException $e) {
-                // постачальника вже немає
             }
         }
         $this->redirect('index.php?action=suppliers');
