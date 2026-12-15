@@ -6,6 +6,7 @@
         <input name="sku" placeholder="SKU" value="<?= $e($product['sku']) ?>">
         <input name="name" placeholder="Назва" value="<?= $e($product['name']) ?>">
         <input name="price" type="number" step="0.01" min="0" placeholder="Ціна" value="<?= $e($product['price']) ?>">
+        <input name="reorder_level" type="number" min="0" placeholder="Поріг поповнення" title="Поріг низького залишку" value="<?= $e($product['reorder_level'] ?? 5) ?>">
         <select name="category_id">
             <option value="">Без категорії</option>
             <?php foreach ($categories as $c): ?>

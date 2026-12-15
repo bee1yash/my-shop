@@ -8,6 +8,7 @@ use App\Repositories\SupplierRepository;
 final class ProductService
 {
     private const SORT_FIELDS = ['name', 'price', 'quantity', 'created_at'];
+    public const DEFAULT_REORDER_LEVEL = 5;
 
     public function __construct(
         private ProductRepository $products,
@@ -27,6 +28,7 @@ final class ProductService
             'search' => trim((string) ($input['search'] ?? '')),
             'category_id' => $categoryId > 0 ? $categoryId : null,
             'supplier_id' => $supplierId > 0 ? $supplierId : null,
+            'low_stock' => !empty($input['low_stock']),
             'sort' => in_array($sort, self::SORT_FIELDS, true) ? $sort : 'name',
             'dir' => $dir === 'desc' ? 'desc' : 'asc',
         ];
@@ -63,7 +65,12 @@ final class ProductService
         }
 
         $id = $this->products->create(
-            $data['sku'], $data['name'], $data['price'], $data['category_id'], $data['supplier_id']
+            $data['sku'],
+            $data['name'],
+            $data['price'],
+            $data['category_id'],
+            $data['supplier_id'],
+            $data['reorder_level']
         );
 
         if ((int) $initial > 0) {
@@ -84,7 +91,13 @@ final class ProductService
         }
 
         $this->products->update(
-            $id, $data['sku'], $data['name'], $data['price'], $data['category_id'], $data['supplier_id']
+            $id,
+            $data['sku'],
+            $data['name'],
+            $data['price'],
+            $data['category_id'],
+            $data['supplier_id'],
+            $data['reorder_level']
         );
     }
 
@@ -126,10 +139,22 @@ final class ProductService
             throw new ValidationException('Обраного постачальника не знайдено');
         }
 
+        $rawReorder = $input['reorder_level'] ?? '';
+        if ($rawReorder === '' || $rawReorder === null) {
+            $reorderLevel = self::DEFAULT_REORDER_LEVEL;
+        } else {
+            $parsedReorder = filter_var($rawReorder, FILTER_VALIDATE_INT);
+            if ($parsedReorder === false || $parsedReorder < 0) {
+                throw new ValidationException('Поріг поповнення має бути невід\'ємним цілим числом');
+            }
+            $reorderLevel = $parsedReorder;
+        }
+
         return [
             'sku' => $sku,
             'name' => $name,
             'price' => round((float) $price, 2),
+            'reorder_level' => $reorderLevel,
             'category_id' => $categoryId,
             'supplier_id' => $supplierId,
         ];

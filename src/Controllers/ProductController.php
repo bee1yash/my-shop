@@ -18,7 +18,15 @@ final class ProductController extends Controller
     {
         $filters = $this->service->normalizeFilters($_GET);
         $error = null;
-        $old = ['sku' => '', 'name' => '', 'price' => '', 'quantity' => '0', 'category_id' => '', 'supplier_id' => ''];
+        $old = [
+            'sku' => '',
+            'name' => '',
+            'price' => '',
+            'quantity' => '0',
+            'reorder_level' => (string) ProductService::DEFAULT_REORDER_LEVEL,
+            'category_id' => '',
+            'supplier_id' => '',
+        ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
@@ -39,6 +47,16 @@ final class ProductController extends Controller
             'error' => $error,
             'old' => $old,
         ]);
+    }
+
+    public function search(): void
+    {
+        $filters = $this->service->normalizeFilters($_GET);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'products' => $this->service->list($filters),
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     public function edit(): void

@@ -57,6 +57,40 @@
         cursor: pointer;
     }
     button.danger { background: #c0392b; }
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+    }
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 12px 14px;
+    }
+    .card .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    .card .value { font-size: 22px; font-weight: bold; }
+    .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    .badge-critical { background: rgba(255, 107, 107, 0.2); color: #ff8787; }
+    .badge-warning { background: rgba(243, 156, 18, 0.2); color: #f7b731; }
+    .badge-ok { background: rgba(46, 204, 113, 0.2); color: #58d68d; }
+    .assumptions {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 12px 16px;
+        margin-top: 20px;
+        border-radius: 4px;
+    }
+    .assumptions ul { margin: 8px 0 0 18px; padding: 0; }
+    .checkbox-inline { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
     </style>
 </head>
 <body>
@@ -65,4 +99,6 @@
         <a href="index.php">Товари</a>
         <a href="index.php?action=categories">Категорії</a>
         <a href="index.php?action=suppliers">Постачальники</a>
+        <a href="index.php?action=reports">Зведений звіт</a>
+        <a href="index.php?action=forecast">Прогноз поповнення</a>
     </nav>

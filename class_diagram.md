@@ -1,3 +1,4 @@
+```mermaid
 classDiagram
     direction TB
 
@@ -9,6 +10,7 @@ classDiagram
     class ProductController {
         <<Controller>>
         +index()
+        +search()
         +edit()
         +delete()
     }
@@ -25,6 +27,11 @@ classDiagram
     class StockController {
         <<Controller>>
         +show()
+    }
+    class ReportController {
+        <<Controller>>
+        +summary()
+        +forecast()
     }
 
     class ProductService {
@@ -57,6 +64,17 @@ classDiagram
         +create(name, contact) int
         +delete(id)
     }
+    class ReportService {
+        <<Service>>
+        +summary() array
+    }
+    class ForecastService {
+        <<Service>>
+        +recommend(periodDays, coverageDays, onlyNeeded, referenceTimestamp) array
+        +summarize(rows) array
+        -buildRow(product, totalSold, periodDays, coverageDays) array
+        -resolveStatus(quantity, isLowStock, daysUntilStockout, recommendedOrder) string
+    }
     class ValidationException {
         <<Exception>>
     }
@@ -66,14 +84,15 @@ classDiagram
         +search(filters) array
         +find(id) array
         +findBySku(sku) array
-        +create(sku, name, price, categoryId, supplierId) int
-        +update(id, sku, name, price, categoryId, supplierId)
+        +create(sku, name, price, categoryId, supplierId, reorderLevel) int
+        +update(id, sku, name, price, categoryId, supplierId, reorderLevel)
         +delete(id)
     }
     class StockMovementRepository {
         <<Repository>>
-        +record(productId, type, quantity, reason) bool
+        +record(productId, type, quantity, reason, createdAt) bool
         +forProduct(productId) array
+        +outgoingTotalsSince(sinceUtc) array
     }
     class CategoryRepository {
         <<Repository>>
@@ -90,6 +109,13 @@ classDiagram
         +create(name, contact) int
         +delete(id)
     }
+    class ReportRepository {
+        <<Repository>>
+        +inventorySummary() array
+        +categoryBreakdown() array
+        +lowStockProducts() array
+        +productsWithMeta() array
+    }
     class Database {
         +connection() PDO$
         +open(path) PDO$
@@ -102,6 +128,7 @@ classDiagram
     Controller <|-- CategoryController
     Controller <|-- SupplierController
     Controller <|-- StockController
+    Controller <|-- ReportController
 
     ProductController --> ProductService
     ProductController --> CategoryService
@@ -109,6 +136,8 @@ classDiagram
     CategoryController --> CategoryService
     SupplierController --> SupplierService
     StockController --> StockService
+    ReportController --> ReportService
+    ReportController --> ForecastService
 
     ProductService --> ProductRepository
     ProductService --> CategoryRepository
@@ -118,14 +147,20 @@ classDiagram
     StockService --> StockMovementRepository
     CategoryService --> CategoryRepository
     SupplierService --> SupplierRepository
+    ReportService --> ReportRepository
+    ForecastService --> ReportRepository
+    ForecastService --> StockMovementRepository
 
     ProductService ..> ValidationException : кидає
     StockService ..> ValidationException : кидає
     CategoryService ..> ValidationException : кидає
     SupplierService ..> ValidationException : кидає
+    ForecastService ..> ValidationException : кидає
 
     ProductRepository --> PDO
     StockMovementRepository --> PDO
     CategoryRepository --> PDO
     SupplierRepository --> PDO
+    ReportRepository --> PDO
     Database ..> PDO : створює
+```

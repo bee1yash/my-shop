@@ -38,6 +38,9 @@ final class ProductRepository
             $sql .= ' AND p.supplier_id = :supplier_id';
             $params['supplier_id'] = (int) $filters['supplier_id'];
         }
+        if (!empty($filters['low_stock'])) {
+            $sql .= ' AND p.quantity <= p.reorder_level';
+        }
 
         $column = self::SORT_COLUMNS[$filters['sort'] ?? 'name'] ?? self::SORT_COLUMNS['name'];
         $dir = strtolower((string) ($filters['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
@@ -62,27 +65,29 @@ final class ProductRepository
         return $stmt->fetch() ?: null;
     }
 
-    public function create(string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId): int
+    public function create(string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId, int $reorderLevel = 5): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO products (sku, name, price, category_id, supplier_id)
-             VALUES (:sku, :name, :price, :category_id, :supplier_id)'
+            'INSERT INTO products (sku, name, price, reorder_level, category_id, supplier_id)
+             VALUES (:sku, :name, :price, :reorder_level, :category_id, :supplier_id)'
         );
         $stmt->execute([
             'sku' => $sku,
             'name' => $name,
             'price' => $price,
+            'reorder_level' => $reorderLevel,
             'category_id' => $categoryId,
             'supplier_id' => $supplierId,
         ]);
         return (int) $this->db->lastInsertId();
     }
 
-    public function update(int $id, string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId): void
+    public function update(int $id, string $sku, string $name, float $price, ?int $categoryId, ?int $supplierId, int $reorderLevel = 5): void
     {
         $stmt = $this->db->prepare(
             'UPDATE products
-             SET sku = :sku, name = :name, price = :price, category_id = :category_id, supplier_id = :supplier_id
+             SET sku = :sku, name = :name, price = :price, reorder_level = :reorder_level,
+                 category_id = :category_id, supplier_id = :supplier_id
              WHERE id = :id'
         );
         $stmt->execute([
@@ -90,6 +95,7 @@ final class ProductRepository
             'sku' => $sku,
             'name' => $name,
             'price' => $price,
+            'reorder_level' => $reorderLevel,
             'category_id' => $categoryId,
             'supplier_id' => $supplierId,
         ]);

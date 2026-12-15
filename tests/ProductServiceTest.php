@@ -69,4 +69,21 @@ final class ProductServiceTest extends DatabaseTestCase
 
         $this->assertSame(['Дорогий', 'Середній', 'Дешевий'], $names);
     }
+
+    public function testFilterLowStockIncludesBoundaryAndExcludesAboveThreshold(): void
+    {
+        $this->products->create(['sku' => 'L-1', 'name' => 'На межі', 'price' => '10', 'quantity' => '5', 'reorder_level' => '5']);
+        $this->products->create(['sku' => 'L-2', 'name' => 'Дефіцит', 'price' => '10', 'quantity' => '2', 'reorder_level' => '5']);
+        $this->products->create(['sku' => 'L-3', 'name' => 'Достатньо', 'price' => '10', 'quantity' => '6', 'reorder_level' => '5']);
+
+        $skus = array_column($this->products->list(['low_stock' => '1', 'sort' => 'quantity', 'dir' => 'asc']), 'sku');
+
+        $this->assertSame(['L-2', 'L-1'], $skus);
+    }
+
+    public function testCreateRejectsNegativeReorderLevel(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->products->create(['sku' => 'R-1', 'name' => 'Товар', 'price' => '10', 'reorder_level' => '-1']);
+    }
 }

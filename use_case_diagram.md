@@ -1,3 +1,4 @@
+```mermaid
 flowchart LR
     Seller(["Продавець"])
     Keeper(["Працівник складу"])
@@ -15,6 +16,7 @@ flowchart LR
         UC9(["Перевірити достатність залишку"])
         UC10(["Переглянути товари з низьким залишком"])
         UC11(["Отримати рекомендації щодо поповнення"])
+        UC12(["Переглянути зведений звіт по складу"])
     end
 
     Seller --- UC1
@@ -35,7 +37,7 @@ flowchart LR
     Owner --- UC8
     Owner --- UC10
     Owner --- UC11
+    Owner --- UC12
 
-
-    classDef planned stroke-dasharray: 5 5
-    class UC10,UC11 planned
+    UC7 ..> UC9 : include
+```

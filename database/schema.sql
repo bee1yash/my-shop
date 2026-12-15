@@ -13,14 +13,15 @@ CREATE TABLE IF NOT EXISTS suppliers (
 );
 
 CREATE TABLE IF NOT EXISTS products (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    sku         TEXT NOT NULL UNIQUE,
-    name        TEXT NOT NULL,
-    price       REAL NOT NULL DEFAULT 0,
-    quantity    INTEGER NOT NULL DEFAULT 0,
-    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
-    supplier_id INTEGER REFERENCES suppliers(id) ON DELETE SET NULL
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    sku           TEXT NOT NULL UNIQUE,
+    name          TEXT NOT NULL,
+    price         REAL NOT NULL DEFAULT 0,
+    quantity      INTEGER NOT NULL DEFAULT 0,
+    reorder_level INTEGER NOT NULL DEFAULT 5,
+    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    category_id   INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+    supplier_id   INTEGER REFERENCES suppliers(id) ON DELETE SET NULL
 );
 
 -- Журнал руху складу: кожне надходження ('in') і списання ('out').
